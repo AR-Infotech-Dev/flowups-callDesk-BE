@@ -430,7 +430,7 @@ export const preview = async (req, res) => {
       footer_logos: footerLogos,
     };
 
-    const html = await renderTemplate("quotation-1", "preview", details);
+    const html = await renderTemplate("quotation-2", "preview", details);
 
     return successResponse(res, { code: 1004, httpStatus: 200, data: { data: { html } } });
   } catch (error) {

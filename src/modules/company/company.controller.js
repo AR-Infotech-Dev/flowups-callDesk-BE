@@ -5,7 +5,7 @@ import { toMysqlDateTime } from "#shared/utils/dateTime.js";
 import { validateBody } from "#shared/utils/bodyValidator.js";
 import { clearCompanyMailerCache, testSmtpConnection } from "#shared/utils/email.js";
 import { companyValidationRules, dbTestValidationRules, dumpTable, ensureCompanyAssetDir, getCompanyAssetDir, getLogoExtension, mailTestValidationRules, normalizeMailConfig, testCompanyDbConnection } from "./company.utils.js";
-import { env } from "process";
+import { env } from "#config/env.js";
 import path from "node:path";
 import os from "node:os";
 import fs from "fs";
@@ -774,18 +774,20 @@ export const exportCompanyDb = async (req, res) => {
 
     const dumps = [
       ["company_master", `company_id = ${companyId}`],
+      ["user_role_master", `(company_id = ${companyId} OR company_id IS NULL OR company_id = 0)`],
       ["admin", `(company_id = ${companyId} OR default_company = ${companyId})`],
+      ["module_access", `company_id = ${companyId}`],
       ["categories", `(is_sys_category = 'yes' OR company_id = ${companyId})`],
       ["products", `(company_id = ${companyId} OR company_id IS NULL)`],
       ["customer", `company_id = ${companyId}`],
-      ["customer_contacts", `customer_id IN (SELECT customer_id FROM ${env.DB_PREFIX}customer WHERE company_id = ${companyId})`],
+      ["customer_contacts", `customer_id IN (SELECT customer_id FROM ${env.dbPrefix}customer WHERE company_id = ${companyId})`],
       ["tickets", `company_id = ${companyId}`],
-      ["ticket_history", `ticket_id IN (SELECT ticket_id FROM ${env.DB_PREFIX}tickets WHERE company_id = ${companyId})`],
-      ["tickets_comments", `ticket_id IN (SELECT ticket_id FROM ${env.DB_PREFIX}tickets WHERE company_id = ${companyId})`],
-      ["ticket_work_logs", `ticket_id IN (SELECT ticket_id FROM ${env.DB_PREFIX}tickets WHERE company_id = ${companyId})`],
-      ["ticket_feedback", `ticket_id IN (SELECT ticket_id FROM ${env.DB_PREFIX}tickets WHERE company_id = ${companyId})`],
-      ["ticket_visits", `ticket_id IN (SELECT ticket_id FROM ${env.DB_PREFIX}tickets WHERE company_id = ${companyId})`],
-      ["notifications", `user_id IN ( SELECT user_id FROM ${env.DB_PREFIX}admin WHERE company_id = ${companyId} )`]
+      ["ticket_history", `ticket_id IN (SELECT ticket_id FROM ${env.dbPrefix}tickets WHERE company_id = ${companyId})`],
+      ["tickets_comments", `ticket_id IN (SELECT ticket_id FROM ${env.dbPrefix}tickets WHERE company_id = ${companyId})`],
+      ["ticket_work_logs", `ticket_id IN (SELECT ticket_id FROM ${env.dbPrefix}tickets WHERE company_id = ${companyId})`],
+      ["ticket_feedback", `ticket_id IN (SELECT ticket_id FROM ${env.dbPrefix}tickets WHERE company_id = ${companyId})`],
+      ["ticket_visits", `ticket_id IN (SELECT ticket_id FROM ${env.dbPrefix}tickets WHERE company_id = ${companyId})`],
+      ["notifications", `user_id IN (SELECT adminID FROM ${env.dbPrefix}admin WHERE company_id = ${companyId} OR default_company = ${companyId})`],
       ["reminder_logs", `company_id = ${companyId}`],
     ];
 
@@ -808,3 +810,5 @@ export const exportCompanyDb = async (req, res) => {
     });
   }
 };
+
+
