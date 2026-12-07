@@ -3,7 +3,7 @@ import { query, DB_PREFIX } from "#config/database.js";
 // =====================================
 // LAST INSERT ID
 // =====================================
-const printSql = (sql, params) => {
+export const printSql = (sql, params) => {
     let fullSql = sql;
     params.forEach(param => {
         const formattedParam = typeof param === 'string' ? `'${param.replace(/'/g, "''")}'` : param;
